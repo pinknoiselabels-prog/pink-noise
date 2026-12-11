@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Halant, Nunito_Sans, Oswald, Syne } from "next/font/google";
 import { SiteContentProvider } from "@/components/SiteContentProvider";
+import { getInitialPublicContent } from "@/lib/content-sync";
 import { BrandIconSync } from "@/components/BrandAssets";
 import MotionObserver from "@/components/MotionObserver";
 import "./globals.css";
@@ -22,6 +23,10 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="es" className={`${syne.variable} ${oswald.variable} ${halant.variable} ${nunitoSans.variable}`}><body><SiteContentProvider><BrandIconSync/><MotionObserver/>{children}</SiteContentProvider></body></html>;
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const initialContent = await getInitialPublicContent();
+  return <html lang="es" className={`${syne.variable} ${oswald.variable} ${halant.variable} ${nunitoSans.variable}`}><body><SiteContentProvider initialContent={initialContent}><BrandIconSync/><MotionObserver/>{children}</SiteContentProvider></body></html>;
 }

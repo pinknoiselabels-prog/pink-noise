@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { CloudUpload, Download, Eye, ImagePlus, LogOut, RotateCcw, Save, Upload, X } from "lucide-react";
-import { CONTENT_STORAGE_KEY, migrateSiteContent, resolveMedia, type ArtistEntry, type AuditionEntry, type FontFamilyKey, type LocalizedText, type ManagementEntry, type NewsEntry, type ProjectEntry, type ProjectProgressStatus, type ReleaseEntry, type SiteContent } from "@/data/site-content";
+import { migrateSiteContent, resolveMedia, type ArtistEntry, type AuditionEntry, type FontFamilyKey, type LocalizedText, type ManagementEntry, type NewsEntry, type ProjectEntry, type ProjectProgressStatus, type ReleaseEntry, type SiteContent } from "@/data/site-content";
 import type { Locale } from "@/i18n/config";
 import { useSiteContent } from "./SiteContentProvider";
 import { ArtistCollectionEditor } from "./ArtistEditor";
@@ -49,6 +49,24 @@ function validateArtistPublishing(artists: ArtistEntry[]) {
   return "";
 }
 function labelFor(key: string, locale: Locale) { return fieldLabels[key]?.[locale] || navFieldLabels[key]?.[locale] || key.replace(/([A-Z])/g, " $1").replace(/^./, (char) => char.toUpperCase()); }
+function syncMessage(message: string, state: string, locale: Locale) {
+  if (locale === "en") return message;
+  if (state === "synced") return "Contenido compartido sincronizado correctamente.";
+  if (state === "saving") return "Guardando contenido compartido…";
+  if (state === "conflict") return "Otra edición guardó una versión más reciente. Cárgala antes de volver a guardar.";
+  if (state === "offline") return message === "No shared content has been saved yet." ? "Todavía no se ha guardado contenido compartido." : "Sin conexión con el almacenamiento compartido. El borrador local se conserva, pero no está sincronizado.";
+  if (message.startsWith("Sync is not configured:")) return `Falta configurar: ${message.slice("Sync is not configured:".length).trim()}`;
+  if (message === "Shared storage is not configured yet.") return "El almacenamiento compartido aún no está configurado.";
+  if (message.includes("password was rejected")) return "La contraseña administrativa no es correcta. El borrador local se conserva.";
+  if (message.includes("Enter the Cloudflare admin password")) return "Introduce la contraseña administrativa de Cloudflare para sincronizar.";
+  if (message.includes("Load the complete shared content")) return "Carga el documento compartido completo con la contraseña antes de guardar; así no se reemplazan borradores ocultos.";
+  if (message.includes("Wait for the current shared revision")) return "Espera a que cargue la revisión compartida antes de guardar.";
+  if (message.includes("no unsaved edits")) return "No hay cambios pendientes para sincronizar.";
+  if (message.includes("Import the saved PC draft")) return "Importa el borrador guardado del PC antes de crear la primera versión compartida.";
+  if (message.includes("Recover this PC's saved draft")) return "Recupera el borrador guardado de este PC o importa su JSON antes de crear la primera versión compartida.";
+  if (message.includes("could not be reached")) return "No se pudo contactar el contenido compartido. El borrador local se conserva.";
+  return "No se pudo completar la sincronización. El borrador local se conserva.";
+}
 function changeAtPath<T>(source: T, path: Array<string | number>, value: unknown): T {
   const copy = JSON.parse(JSON.stringify(source)) as Record<string | number, unknown>;
   let current: Record<string | number, unknown> | unknown[] = copy;
@@ -58,7 +76,7 @@ function changeAtPath<T>(source: T, path: Array<string | number>, value: unknown
 }
 
 export default function AdminPanel() {
-  const { content, setContent, saveContent, importContent, cancelChanges, restoreContent, addAsset, dirty, editMode, exitEditMode } = useSiteContent();
+  const { content, setContent, saveContent, saveLocalDraft, importContent, cancelChanges, restoreContent, loadLocalDraft, refreshSharedContent, addAsset, dirty, editMode, exitEditMode, syncStatus, lastSyncedAt, sharedRevision, localDraftAvailable } = useSiteContent();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("dashboard");
   const [locale, setLocale] = useState<Locale>("es");
@@ -69,6 +87,8 @@ export default function AdminPanel() {
   const importRef = useRef<HTMLInputElement>(null);
   const imageSource = (reference: string) => resolveMedia(reference, content.assets);
   const [lastChange, setLastChange] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
+  const [syncBusy, setSyncBusy] = useState(false);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const requestedTab = params.get("tab");
@@ -103,16 +123,16 @@ export default function AdminPanel() {
   }, []);
   const updateContent = (next: SiteContent | ((current: SiteContent) => SiteContent)) => { setContent(next); setLastChange(new Date().toLocaleString(locale === "es" ? "es" : "en", { dateStyle: "short", timeStyle: "short" })); };
   const setTranslation = (path: Array<string | number>, value: string) => updateContent((current) => changeAtPath(current, ["translations", locale, ...path], value));
-  const saveDraft = () => {
-    if (!dirty) return true;
-    let alreadySaved = false;
-    try { alreadySaved = window.localStorage.getItem(CONTENT_STORAGE_KEY) !== null; } catch { /* saveContent reports storage errors */ }
-    if (alreadySaved && !window.confirm(locale === "es" ? "Ya hay un borrador guardado. ¿Quieres reemplazarlo con estos cambios?" : "A saved draft already exists. Replace it with these changes?")) return false;
-    return saveContent();
+  const onSave = async () => {
+    setSyncBusy(true);
+    const result = await saveContent(adminPassword);
+    setStatus(syncMessage(result.message, result.status, locale));
+    if (result.ok) setAdminPassword("");
+    setSyncBusy(false);
   };
-  const onSave = () => setStatus(saveDraft() ? (locale === "es" ? "Cambios guardados en este navegador." : "Changes saved in this browser.") : (locale === "es" ? "Guardado cancelado o almacenamiento local no disponible." : "Save cancelled or local storage unavailable."));
   const onReset = () => {
-    const confirmText = locale === "es" ? "¿Restaurar el contenido original? Se eliminará el borrador guardado en este navegador." : "Restore the original content? The saved draft in this browser will be removed.";
+    if (sharedRevision) { setStatus(locale === "es" ? "No se permite reemplazar el contenido compartido con el contenido predeterminado. Recupera una copia JSON si necesitas restaurar datos." : "Shared content cannot be replaced with defaults. Import a JSON backup if you need to restore data."); return; }
+    const confirmText = locale === "es" ? "¿Volver a mostrar el contenido original en el editor? Los borradores guardados en este dispositivo se conservarán y no se sincronizarán automáticamente." : "Restore the original content in the editor? Saved drafts on this device will be preserved and will not synchronize automatically.";
     if (!window.confirm(confirmText)) return;
     setStatus(restoreContent() ? (locale === "es" ? "Contenido original restaurado." : "Original content restored.") : (locale === "es" ? "No se pudo restaurar el contenido." : "Could not restore content."));
   };
@@ -150,7 +170,7 @@ export default function AdminPanel() {
       });
       const result = await response.json() as { committed?: boolean; pushed?: boolean; message?: string; error?: string };
       if (!response.ok) throw new Error(result.error || "Git publish failed");
-      const savedLocally = saveContent();
+      const savedLocally = saveLocalDraft();
       const message = result.message || (result.pushed ? (locale === "es" ? "Cambios enviados a GitHub." : "Changes pushed to GitHub.") : (locale === "es" ? "No hay cambios nuevos para enviar." : "There are no new changes to push."));
       setStatus(savedLocally ? message : `${message} ${locale === "es" ? "El borrador no pudo guardarse en este navegador." : "The draft could not be saved in this browser."}`);
       if (result.committed) setLastChange(new Date().toLocaleString(locale === "es" ? "es" : "en", { dateStyle: "short", timeStyle: "short" }));
@@ -158,18 +178,29 @@ export default function AdminPanel() {
       setStatus(locale === "es" ? `No se publicó: ${error instanceof Error ? error.message : "error desconocido"}` : `Not published: ${error instanceof Error ? error.message : "unknown error"}`);
     } finally { setPublishing(false); }
   };
-  const onExport = () => {
+  const onExport = async () => {
     try {
-      const packageFile = { format: "pink-noise-content", schemaVersion: 1, exportedAt: new Date().toISOString(), note: "Media is embedded as original MIME-typed data URLs; references use asset://<id>.", content };
+      const exportContent = structuredClone(content);
+      for (const asset of exportContent.assets) {
+        if (asset.dataUrl || !asset.url) continue;
+        if (!asset.url.startsWith("/api/content/media/")) throw new Error("media-reference-unavailable");
+        const response = await fetch(asset.url, { cache: "no-store" });
+        if (!response.ok) throw new Error("media-download-failed");
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        let binary = "";
+        for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+        asset.dataUrl = `data:${asset.mimeType};base64,${btoa(binary)}`;
+      }
+      const packageFile = { format: "pink-noise-content", schemaVersion: 1, exportedAt: new Date().toISOString(), note: "Media is embedded as original MIME-typed data URLs; references use asset://<id>.", content: exportContent };
       const blob = new Blob([JSON.stringify(packageFile, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a"); anchor.href = url; anchor.download = "pink-noise-content.json"; anchor.click(); URL.revokeObjectURL(url);
       setStatus(locale === "es" ? `JSON exportado con ${content.assets.length} recurso(s) incluido(s).` : `JSON exported with ${content.assets.length} asset(s) included.`);
-    } catch { setStatus(locale === "es" ? "No se pudo exportar el archivo JSON." : "Could not export the JSON file."); }
+    } catch { setStatus(locale === "es" ? "No se pudo exportar el JSON o recuperar todos sus recursos multimedia." : "Could not export the JSON or retrieve all media assets."); }
   };
   const onImport = async (file?: File) => {
     if (!file) return;
-    const confirmText = locale === "es" ? "Importar reemplazará el borrador actual de este navegador. ¿Continuar?" : "Importing will replace this browser's current draft. Continue?";
+    const confirmText = locale === "es" ? "Importar reemplazará el contenido que ahora está abierto en el editor. Los borradores guardados siguen intactos hasta que guardes una nueva copia. ¿Continuar?" : "Importing will replace the content currently open in the editor. Saved drafts remain untouched until you save a new copy. Continue?";
     if (!window.confirm(confirmText)) { if (importRef.current) importRef.current.value = ""; return; }
     try {
       const parsed = JSON.parse(await file.text()) as { content?: unknown } | unknown;
@@ -182,9 +213,21 @@ export default function AdminPanel() {
     if (importRef.current) importRef.current.value = "";
   };
   const onPreview = () => {
-    if (dirty && !saveDraft()) { setStatus(locale === "es" ? "No se guardó el borrador; la vista previa no se abrió." : "The draft was not saved; preview was not opened."); return; }
-    window.open(`/${locale}/`, "_blank", "noopener,noreferrer");
+    if (dirty && !saveLocalDraft()) { setStatus(locale === "es" ? "No se guardó el borrador local; la vista previa no se abrió." : "The local draft could not be saved; preview was not opened."); return; }
+    window.open(`/${locale}/?preview=local`, "_blank", "noopener,noreferrer");
     setStatus(locale === "es" ? "Vista previa abierta en otra pestaña." : "Preview opened in another tab.");
+  };
+  const onRecoverShared = async () => {
+    if (dirty && !window.confirm(locale === "es" ? "Los cambios locales pendientes se conservarán como borrador de este navegador. ¿Cargar la última versión compartida en el editor?" : "Pending local edits will remain as this browser's draft. Load the latest shared version into the editor?")) return;
+    if (dirty) saveLocalDraft();
+    setSyncBusy(true);
+    const result = await refreshSharedContent(true, adminPassword);
+    setStatus(syncMessage(result.message, result.status, locale));
+    setSyncBusy(false);
+  };
+  const onUseLocalDraft = () => {
+    if (!window.confirm(locale === "es" ? "Se cargará el borrador de este PC en el editor. No se enviará hasta que pulses Guardar." : "This PC's local draft will be loaded into the editor. It will not be uploaded until you choose Save.")) return;
+    setStatus(loadLocalDraft() ? (locale === "es" ? "Borrador local cargado. Revísalo y pulsa Guardar para sincronizarlo." : "Local draft loaded. Review it and choose Save to synchronize it.") : (locale === "es" ? "No se encontró un borrador local válido." : "No valid local draft was found."));
   };
   const uploadBrand = async (slot: "logo" | "icon", file?: File) => {
     if (!file) return;
@@ -193,7 +236,9 @@ export default function AdminPanel() {
     catch { setStatus(locale === "es" ? "No se pudo leer la imagen." : "Could not read the image."); }
   };
 
-  return <main className="admin-root"><header className="admin-topbar"><Link className="admin-mark" href="/es/">PINK NOISE<span>{locale === "es" ? "PANEL LOCAL" : "LOCAL PANEL"}</span></Link><div className="admin-top-actions">{editMode && <span className="admin-secret-label">{locale === "es" ? "MODO SECRETO ACTIVO" : "SECRET MODE ACTIVE"}</span>}<button className="admin-locale" onClick={() => setLocale(locale === "es" ? "en" : "es")}>{locale.toUpperCase()}</button><span className={`admin-dirty${dirty ? " is-dirty" : ""}`}>{dirty ? (locale === "es" ? "Cambios sin guardar" : "Unsaved changes") : (locale === "es" ? "Guardado local" : "Saved locally")}</span><button className="admin-button admin-save" onClick={onSave}><Save size={16}/>{locale === "es" ? "Guardar" : "Save"}</button>{publisherAvailable && <button className="admin-button admin-publish" onClick={() => void onPublish()} disabled={publishing}><CloudUpload size={16}/>{publishing ? (locale === "es" ? "Publicando…" : "Publishing…") : (locale === "es" ? "Enviar a GitHub" : "Push to GitHub")}</button>}{editMode && <button className="admin-button admin-exit" onClick={() => { exitEditMode(); router.push(`/${locale}/`); }}><LogOut size={15}/>{locale === "es" ? "Salir del modo" : "Exit mode"}</button>}</div></header><div className="admin-layout"><aside className="admin-sidebar"><p className="admin-side-label">{locale === "es" ? "CONTENIDO" : "CONTENT"}</p>{(Object.keys(tabLabels) as Tab[]).map((key) => <button className={`admin-tab${tab === key ? " is-active" : ""}`} key={key} onClick={() => setTab(key)}>{tabLabels[key][locale]}</button>)}<div className="admin-sidebar-bottom"><button onClick={onPreview}><Eye size={16}/>{locale === "es" ? "Previsualizar" : "Preview"}</button><button onClick={() => importRef.current?.click()}><Upload size={16}/>{locale === "es" ? "Importar JSON" : "Import JSON"}</button><button onClick={onExport}><Download size={16}/>{locale === "es" ? "Exportar JSON" : "Export JSON"}</button><button onClick={onCancel}><X size={16}/>{locale === "es" ? "Cancelar cambios" : "Discard changes"}</button><button onClick={onReset}><RotateCcw size={16}/>{locale === "es" ? "Restaurar original" : "Restore original"}</button><input ref={importRef} type="file" accept="application/json,.json" hidden onChange={(event) => void onImport(event.target.files?.[0])}/></div></aside><section className="admin-workspace"><div className="admin-page-heading"><div><p className="eyebrow">PINK NOISE / {tabLabels[tab][locale].toUpperCase()}</p><h1>{tabLabels[tab][locale]}</h1></div><p>{locale === "es" ? "Editor local · guardar no publica cambios." : "Local editor · saving does not publish changes."}</p></div>{status && <p className="admin-status" role="status">{status}</p>}
+  const syncLabels: Record<string, string> = { loading: locale === "es" ? "Cargando estado…" : "Loading status…", saving: locale === "es" ? "Guardando…" : "Saving…", synced: locale === "es" ? "Sincronizado" : "Synchronized", offline: locale === "es" ? "Sin conexión / sin contenido compartido" : "Offline / no shared content", error: locale === "es" ? "Error de sincronización" : "Sync error", unconfigured: locale === "es" ? "Almacenamiento sin configurar" : "Storage not configured", conflict: locale === "es" ? "Conflicto: hay una versión más reciente" : "Conflict: a newer version exists" };
+  return <main className="admin-root"><header className="admin-topbar"><Link className="admin-mark" href="/es/">PINK NOISE<span>{locale === "es" ? "ADMINISTRACIÓN" : "ADMINISTRATION"}</span></Link><div className="admin-top-actions">{editMode && <span className="admin-secret-label">{locale === "es" ? "MODO SECRETO ACTIVO" : "SECRET MODE ACTIVE"}</span>}<button className="admin-locale" onClick={() => setLocale(locale === "es" ? "en" : "es")}>{locale.toUpperCase()}</button><span className={`admin-dirty${dirty ? " is-dirty" : ""}`}>{dirty ? (locale === "es" ? "Cambios sin guardar" : "Unsaved changes") : syncLabels[syncStatus]}</span><button className="admin-button admin-save" onClick={() => void onSave()} disabled={syncBusy}><Save size={16}/>{locale === "es" ? "Guardar" : "Save"}</button>{publisherAvailable && <button className="admin-button admin-publish" onClick={() => void onPublish()} disabled={publishing}><CloudUpload size={16}/>{publishing ? (locale === "es" ? "Publicando…" : "Publishing…") : (locale === "es" ? "Enviar a GitHub" : "Push to GitHub")}</button>}{editMode && <button className="admin-button admin-exit" onClick={() => { exitEditMode(); router.push(`/${locale}/`); }}><LogOut size={15}/>{locale === "es" ? "Salir del modo" : "Exit mode"}</button>}</div></header><div className="admin-layout"><aside className="admin-sidebar"><p className="admin-side-label">{locale === "es" ? "CONTENIDO" : "CONTENT"}</p>{(Object.keys(tabLabels) as Tab[]).map((key) => <button className={`admin-tab${tab === key ? " is-active" : ""}`} key={key} onClick={() => setTab(key)}>{tabLabels[key][locale]}</button>)}<div className="admin-sidebar-bottom"><button onClick={onPreview}><Eye size={16}/>{locale === "es" ? "Previsualizar" : "Preview"}</button><button onClick={() => importRef.current?.click()}><Upload size={16}/>{locale === "es" ? "Importar JSON" : "Import JSON"}</button><button onClick={() => void onExport()}><Download size={16}/>{locale === "es" ? "Exportar JSON" : "Export JSON"}</button><button onClick={onCancel}><X size={16}/>{locale === "es" ? "Cancelar cambios" : "Discard changes"}</button><button onClick={onReset}><RotateCcw size={16}/>{locale === "es" ? "Restaurar original" : "Restore original"}</button><input ref={importRef} type="file" accept="application/json,.json" hidden onChange={(event) => void onImport(event.target.files?.[0])}/></div></aside><section className="admin-workspace"><div className="admin-page-heading"><div><p className="eyebrow">PINK NOISE / {tabLabels[tab][locale].toUpperCase()}</p><h1>{tabLabels[tab][locale]}</h1></div><p>{locale === "es" ? "Guardar sincroniza el contenido, pero no publica cambios." : "Save synchronizes content but does not publish changes."}</p></div>{status && <p className="admin-status" role="status">{status}</p>}
+    <section className="admin-card content-sync-card" aria-labelledby="content-sync-heading"><div className="admin-card-heading"><div><h2 id="content-sync-heading">{locale === "es" ? "Sincronización entre dispositivos" : "Cross-device sync"}</h2><p>{locale === "es" ? "El modo DEV abre el editor; esta contraseña autoriza el guardado central. Nunca se almacena en este navegador." : "DEV mode opens the editor; this password authorizes shared writes. It is never stored in this browser."}</p></div><strong className={`content-sync-state is-${syncStatus}`}>{syncLabels[syncStatus]}</strong></div><div className="content-sync-controls"><label className="admin-field"><span>{locale === "es" ? "Contraseña administrativa de Cloudflare" : "Cloudflare admin password"}</span><input type="password" autoComplete="current-password" value={adminPassword} onChange={(event) => setAdminPassword(event.target.value)} /></label><div className="content-sync-actions"><button className="admin-button admin-save" type="button" onClick={() => void onSave()} disabled={syncBusy || !dirty}><Save size={15}/>{locale === "es" ? "Guardar compartido" : "Save shared"}</button><button className="admin-button" type="button" onClick={() => void onRecoverShared()} disabled={syncBusy}><RotateCcw size={15}/>{locale === "es" ? "Recuperar último compartido" : "Load latest shared"}</button>{localDraftAvailable && <button className="admin-button" type="button" onClick={onUseLocalDraft}><Upload size={15}/>{locale === "es" ? "Recuperar borrador de este PC" : "Recover this PC's draft"}</button>}</div></div><p className="admin-help"><strong>{locale === "es" ? "Última sincronización:" : "Last synchronized:"}</strong> {lastSyncedAt ? new Date(lastSyncedAt).toLocaleString(locale === "es" ? "es" : "en", { dateStyle: "medium", timeStyle: "short" }) : (locale === "es" ? "Aún no hay una versión compartida." : "No shared version yet.")}</p><p className="admin-help">{locale === "es" ? "Guardar sincroniza y crea un borrador compartido; el botón Enviar a GitHub sigue siendo la acción de publicación independiente." : "Save syncs a shared draft; Push to GitHub remains the separate publishing action."}</p></section>
     {tab === "dashboard" && <AdminDashboard content={content} dirty={dirty} lastChange={lastChange} locale={locale} navigate={setTab} publisherAvailable={publisherAvailable} onPublish={onPublish} publishing={publishing}/>}
     {tab === "texts" && <section className="admin-card"><div className="admin-card-heading"><div><h2>{locale === "es" ? "Textos de la web" : "Website copy"}</h2><p>{locale === "es" ? "Edita el contenido de ambos idiomas sin tocar archivos fuente." : "Edit both language versions without editing source files."}</p></div><select aria-label={locale === "es" ? "Sección de textos" : "Copy section"} value={textGroup} onChange={(event) => setTextGroup(event.target.value as TextGroup)}>{groups.map((group) => <option key={group} value={group}>{groupLabels[group][locale]}</option>)}</select></div><TextEditor value={getTextScope(content.translations[locale], textGroup)} path={scopePath(textGroup)} locale={locale} onChange={setTranslation}/></section>}
     {tab === "brand" && <><section className="admin-card"><h2>{locale === "es" ? "Identidad gráfica" : "Brand assets"}</h2><p>{locale === "es" ? "Las imágenes se conservan en su formato original y viajan dentro del JSON exportado." : "Images keep their original format and are embedded in the exported JSON."}</p><BrandUpload label={locale === "es" ? "Logotipo completo (PNG recomendado)" : "Full logo (PNG recommended)"} reference={content.brand.logo} preview={imageSource(content.brand.logo)} onFile={(file) => void uploadBrand("logo", file)}/><BrandUpload label={locale === "es" ? "Icono de aplicación (PNG recomendado)" : "App icon (PNG recommended)"} reference={content.brand.icon} preview={imageSource(content.brand.icon)} onFile={(file) => void uploadBrand("icon", file)}/><p className="admin-help">{locale === "es" ? "El PNG original es el recurso inicial. La selección nueva queda como borrador y se aplica al sitio local al guardar." : "The original PNG remains the starting asset. A new selection becomes a draft and is used on this local site after saving."}</p></section><TypographyEditor locale={locale} value={content.typography || { display: "oswald", body: "nunito" }} setContent={updateContent}/></>}
@@ -203,14 +248,14 @@ export default function AdminPanel() {
     {tab === "management" && <ManagementEditor locale={locale} content={content} setContent={updateContent} addAsset={addAsset}/>}
     {tab === "contact" && <ContactEditor locale={locale} content={content} setContent={updateContent}/>}
     {tab === "featured" && <FeaturedEditor locale={locale} content={content} setContent={updateContent}/>}
-    <aside className="admin-security-note"><strong>{publisherAvailable ? (locale === "es" ? "Publicación local disponible" : "Local publishing is available") : (locale === "es" ? "Edición local solamente" : "Local editing only")}</strong><p>{publisherAvailable ? (locale === "es" ? "El publicador usa Git y Git Credential Manager en este equipo. Solo el botón «Enviar a GitHub», tras confirmarlo, crea un commit y hace push. No se exponen tokens al navegador; Cloudflare Workers despliega si el repositorio está vinculado." : "The publisher uses Git and Git Credential Manager on this computer. Only the confirmed “Push to GitHub” action commits and pushes. No token is exposed to the browser; Cloudflare Workers deploys if the repository is connected.") : (locale === "es" ? "Este panel guarda un borrador en este navegador y no lo publica. Para editar y publicar con seguridad en este equipo, inicia el publicador local; los borradores del navegador no llegan a la web pública." : "This panel saves a draft in this browser and does not publish it. To edit and publish safely, start the local publisher; browser drafts do not reach the public site.")}</p></aside></section></div></main>;
+    <aside className="admin-security-note"><strong>{locale === "es" ? "Guardado y publicación son acciones separadas" : "Saving and publishing are separate actions"}</strong><p>{locale === "es" ? "Guardar actualiza el borrador compartido para los dispositivos que visitan el sitio. La publicación a GitHub sigue requiriendo el publicador local y confirmación; el modo DEV por sí solo no autoriza escrituras." : "Save updates the shared draft for devices visiting the site. Publishing to GitHub still requires the local publisher and confirmation; DEV mode alone does not authorize writes."}</p></aside></section></div></main>;
 }
 
 function AdminDashboard({ content, dirty, lastChange, locale, navigate, publisherAvailable, onPublish, publishing }: { content: SiteContent; dirty: boolean; lastChange: string; locale: Locale; navigate: (tab: Tab) => void; publisherAvailable: boolean; onPublish: () => void; publishing: boolean }) {
   const labels = locale === "es" ? { summary: "Contenido del proyecto", releases: "Lanzamientos", management: "Dirección", status: "Estado de publicación", local: "Borrador local", pending: "Cambios pendientes", synced: "Sin cambios pendientes", latest: "Último cambio de esta sesión", none: "Todavía no hay cambios en esta sesión.", shortcuts: "Accesos directos" } : { summary: "Project content", releases: "Releases", management: "Management", status: "Publication status", local: "Local draft", pending: "Pending changes", synced: "No pending changes", latest: "Last change in this session", none: "No changes in this session yet.", shortcuts: "Quick access" };
   const counts: Array<[string, number, Tab]> = [[tabLabels.artists[locale], content.artists.length, "artists"], [labels.releases, content.releases.length, "releases"], [tabLabels.news[locale], content.news.length, "news"], [tabLabels.projects[locale], content.projects.length, "projects"], [labels.management, content.management.length, "management"], [tabLabels.auditions[locale], content.auditions.es.length + content.auditions.en.length, "auditions"]];
   const shortcuts: Tab[] = ["texts", "releases", "management", "artists", "news", "projects", "auditions", "brand", "contact", "featured"];
-  return <><section className="admin-card"><h2>{labels.summary}</h2><div className="admin-metrics">{counts.map(([label,count,tab])=><button className="admin-metric" key={tab} onClick={()=>navigate(tab)}><strong>{count}</strong><span>{label}</span></button>)}</div></section><section className="admin-card admin-publish-card"><h2>{labels.status}</h2><p className="admin-status-label">{publisherAvailable ? (locale === "es" ? "Git local listo · main" : "Local Git ready · main") : labels.local}</p><p>{dirty ? labels.pending : labels.synced}</p><p><strong>{labels.latest}: </strong>{lastChange || labels.none}</p><p className="admin-help">{publisherAvailable ? (locale === "es" ? "El contenido se envía solo al confirmar la acción. Si Cloudflare Workers está conectado al repositorio, podrá iniciar un despliegue; el panel no publicó nada automáticamente." : "Content is pushed only after confirmation. If Cloudflare Workers is connected to the repository, it may start a deployment; the panel has not pushed anything automatically.") : (locale === "es" ? "Guardar conserva el contenido en este navegador. Para publicarlo, ejecuta npm.cmd run admin:local y usa el botón de envío con confirmación." : "Save keeps content in this browser. To publish, run npm.cmd run admin:local and use the confirmed push button.")}</p>{publisherAvailable && <button className="admin-button admin-publish" onClick={onPublish} disabled={publishing}><CloudUpload size={16}/>{publishing ? (locale === "es" ? "Publicando…" : "Publishing…") : (locale === "es" ? "Enviar cambios confirmados" : "Push confirmed changes")}</button>}</section><section className="admin-card"><h2>{labels.shortcuts}</h2><div className="admin-shortcuts">{shortcuts.map((shortcut)=><button className="admin-button" key={shortcut} onClick={()=>navigate(shortcut)}>{tabLabels[shortcut][locale]}</button>)}</div></section></>;
+  return <><section className="admin-card"><h2>{labels.summary}</h2><div className="admin-metrics">{counts.map(([label,count,tab])=><button className="admin-metric" key={tab} onClick={()=>navigate(tab)}><strong>{count}</strong><span>{label}</span></button>)}</div></section><section className="admin-card admin-publish-card"><h2>{labels.status}</h2><p className="admin-status-label">{publisherAvailable ? (locale === "es" ? "Git local listo · main" : "Local Git ready · main") : labels.local}</p><p>{dirty ? labels.pending : labels.synced}</p><p><strong>{labels.latest}: </strong>{lastChange || labels.none}</p><p className="admin-help">{publisherAvailable ? (locale === "es" ? "Solo el envío confirmado crea un commit y actualiza GitHub; Workers Builds puede iniciar después su despliegue." : "Only a confirmed push creates a commit and updates GitHub; Workers Builds may then deploy it.") : (locale === "es" ? "Guardar sincroniza un borrador compartido. Para publicar el sitio, inicia el publicador local y confirma el envío a GitHub." : "Save synchronizes a shared draft. To publish the site, start the local publisher and confirm the GitHub push.")}</p>{publisherAvailable && <button className="admin-button admin-publish" onClick={onPublish} disabled={publishing}><CloudUpload size={16}/>{publishing ? (locale === "es" ? "Publicando…" : "Publishing…") : (locale === "es" ? "Enviar cambios confirmados" : "Push confirmed changes")}</button>}</section><section className="admin-card"><h2>{labels.shortcuts}</h2><div className="admin-shortcuts">{shortcuts.map((shortcut)=><button className="admin-button" key={shortcut} onClick={()=>navigate(shortcut)}>{tabLabels[shortcut][locale]}</button>)}</div></section></>;
 }
 
 function StatusField({ locale, value, onChange }: { locale: Locale; value: "published" | "draft" | "hidden"; onChange: (value: "published" | "draft" | "hidden") => void }) {

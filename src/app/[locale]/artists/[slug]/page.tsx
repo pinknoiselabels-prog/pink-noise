@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ArtistProfile from "@/components/ArtistProfile";
-import { defaultContent } from "@/data/site-content";
+import { getInitialPublicContent } from "@/lib/content-sync";
 import { isLocale } from "@/i18n/config";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +9,8 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale: localeValue, slug } = await params;
   if (!isLocale(localeValue)) return {};
-  const artist = defaultContent.artists.find((entry) => entry.slug === slug && entry.status === "published");
+  const content = await getInitialPublicContent();
+  const artist = content?.artists.find((entry) => entry.slug === slug && entry.status === "published");
   if (!artist) return { title: localeValue === "es" ? "Perfil de artista" : "Artist profile" };
   const name = artist.name[localeValue] || artist.name.es;
   return { title: name, description: artist.description[localeValue] || undefined, openGraph: { title: `${name} | PINK NOISE`, description: artist.description[localeValue] || undefined, type: "profile" } };

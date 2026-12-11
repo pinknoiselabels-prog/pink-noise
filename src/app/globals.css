@@ -320,3 +320,14 @@ html,body{max-width:100%;overflow-x:clip}
   .audition-choice-card .primary-button,.audition-submit{width:100%;justify-content:space-between}
   .audition-materials,.audition-privacy,.audition-specialties{padding:14px}
 }
+.content-sync-card{margin-bottom:22px;border-left:3px solid var(--ash-grey)}
+.content-sync-card .admin-card-heading{align-items:flex-start}
+.content-sync-state{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;background:var(--soft-linen);border:1px solid var(--ash-grey);font-size:10px;letter-spacing:.06em;text-transform:uppercase;white-space:normal}
+.content-sync-state.is-synced{border-color:var(--ash-grey);background:color-mix(in srgb,var(--ash-grey) 36%,var(--mint-cream))}
+.content-sync-state.is-saving,.content-sync-state.is-conflict,.content-sync-state.is-error{border-color:var(--petal-rouge)}
+.content-sync-state.is-unconfigured{border-color:var(--reddish-brown)}
+.content-sync-controls{display:grid;grid-template-columns:minmax(200px,.8fr) minmax(0,1.2fr);align-items:end;gap:16px;margin-top:18px}
+.content-sync-controls .admin-field{margin:0}
+.content-sync-actions{display:flex;gap:8px;flex-wrap:wrap}
+.content-sync-actions .admin-button{min-height:44px}
+@media(max-width:640px){.content-sync-card .admin-card-heading{gap:12px}.content-sync-state{align-self:flex-start}.content-sync-controls{grid-template-columns:1fr}.content-sync-actions{display:grid;grid-template-columns:1fr}.content-sync-actions .admin-button{width:100%;justify-content:center}}

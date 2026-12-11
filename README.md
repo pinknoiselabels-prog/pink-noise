@@ -32,11 +32,11 @@ Para editar contenido en este equipo, ejecuta `npm.cmd run admin:local` o abre `
 - Enviar a GitHub, tras confirmación, usa Git y Git Credential Manager en este equipo. No hay tokens de GitHub en el frontend.
 - El push a GitHub no despliega por sí solo este sitio. Tras preparar los secretos en Cloudflare, publica con `npm.cmd run cf:deploy`.
 
-Las imágenes subidas se materializan en `public/admin-media/` mediante el publicador local y se guardan junto al contenido versionado. El panel remoto solo guarda borradores en el navegador.
+Las imágenes subidas al publicador local se materializan en `public/admin-media/` y se versionan junto al contenido. La sincronización compartida del panel requiere los bindings y el secreto descritos en [docs/shared-content-sync.md](docs/shared-content-sync.md); no se considera activa hasta configurarlos y probarlos.
 
 ## Cloudflare Workers
 
-La configuración usa OpenNext con `wrangler.jsonc` y el Worker `pink-noise`. Se sirven primero los recursos estáticos; SSR y Route Handlers usan el Worker. No se configura R2, Workers Paid, Cloudflare Images ni almacenamiento externo: la caché incremental usa el runtime y no persiste entre instancias. Los límites de Workers Free incluyen 100.000 solicitudes diarias, 10 ms de CPU por invocación y un tamaño comprimido de Worker de 3 MiB; si se supera un límite, el despliegue debe detenerse para evaluar el cambio sin activar facturación.
+La configuración usa OpenNext con `wrangler.jsonc` y el Worker `pink-noise`. Se sirven primero los recursos estáticos; SSR y Route Handlers usan el Worker. La sincronización requiere Workers KV y un bucket R2 privado para documentos versionados y recursos multimedia. Sus bindings todavía deben añadirse con los identificadores reales de la cuenta. No se habilita Workers Paid ni Cloudflare Images; revisar [la guía de sincronización](docs/shared-content-sync.md) antes de activar o desplegar estos bindings.
 
 Después de autenticar Wrangler con `npm.cmd exec -- wrangler login --use-keyring`, comprueba el Worker local con `npm.cmd run cf:preview` y despliega con `npm.cmd run cf:deploy`. La primera publicación asigna la dirección `https://pink-noise.<subdominio-de-cuenta>.workers.dev`; no se fija una dirección antes de que Cloudflare la devuelva. Para actualizaciones posteriores se vuelve a ejecutar `npm.cmd run cf:deploy`.
 

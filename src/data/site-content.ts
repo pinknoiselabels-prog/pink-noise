@@ -4,7 +4,7 @@ import type { Locale } from "@/i18n/config";
 import bundledContent from "./site-content.json";
 
 export type LocalizedText = Record<Locale, string>;
-export type MediaAsset = { id: string; name: string; mimeType: string; dataUrl: string };
+export type MediaAsset = { id: string; name: string; mimeType: string; dataUrl: string; url?: string };
 export type PublishStatus = "published" | "draft" | "hidden";
 export type ArtistSocialPlatform = "instagram" | "tiktok" | "youtube" | "x" | "spotify" | "apple-music" | "soundcloud" | "facebook" | "website" | "custom";
 export type ArtistSocialLink = { id: string; platform: ArtistSocialPlatform; label: string; url: string; icon: string };
@@ -154,6 +154,6 @@ function normalizeProjectProgress(value: unknown): ProjectProgressStatus {
 }
 
 export function resolveMedia(ref: string, assets: MediaAsset[]) {
-  const source = ref.startsWith("asset://") ? assets.find((asset) => asset.id === ref.slice("asset://".length))?.dataUrl || "" : ref;
+  const source = ref.startsWith("asset://") ? (() => { const asset = assets.find((item) => item.id === ref.slice("asset://".length)); return asset?.dataUrl || asset?.url || ""; })() : ref;
   return source;
 }

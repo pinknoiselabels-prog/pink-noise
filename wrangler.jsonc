@@ -8,6 +8,9 @@
     "global_fetch_strictly_public"
   ],
   "workers_dev": true,
+  "kv_namespaces": [
+    { "binding": "PN_CONTENT_KV", "id": "5d40f6dcd3594aa3855ac7a1c9327d53" }
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
