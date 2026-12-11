@@ -1,0 +1,469 @@
+{
+  "schemaVersion": 2,
+  "brand": {
+    "logo": "/images/branding/logo.png",
+    "icon": "/images/branding/icon.png"
+  },
+  "typography": {
+    "display": "oswald",
+    "body": "nunito"
+  },
+  "translations": {
+    "es": {
+      "nav": {
+        "home": "Inicio",
+        "about": "Nosotros",
+        "artists": "Artistas",
+        "news": "Noticias",
+        "auditions": "Audiciones",
+        "projects": "Proyectos",
+        "contact": "Contacto"
+      },
+      "home": {
+        "eyebrow": "COVERS DE K-POP EN ESPAÑOL",
+        "headline": "Canciones de K-pop, en español.",
+        "intro": "Adaptamos canciones del género al español y creamos interpretaciones propias que conservan su esencia musical.",
+        "discover": "Conoce PINK NOISE",
+        "auditions": "Audiciones",
+        "introTitle": "Adaptación con identidad propia",
+        "introText": "PINK NOISE es un proyecto independiente dedicado a crear y publicar covers en español de canciones de K-pop.",
+        "explore": "Explora el espacio",
+        "cards": [
+          [
+            "01",
+            "Adaptación",
+            "Canciones de K-pop llevadas al español."
+          ],
+          [
+            "02",
+            "Interpretación",
+            "Versiones propias que conservan la esencia musical."
+          ],
+          [
+            "03",
+            "Creación",
+            "Nuevas posibilidades para las canciones que nos inspiran."
+          ]
+        ],
+        "announcement": "Catálogo de lanzamientos",
+        "news": "Conoce los covers publicados por el proyecto.",
+        "releases": "Ver lanzamientos"
+      },
+      "pages": {
+        "about": {
+          "title": "Un proyecto, una nueva identidad.",
+          "eyebrow": "NOSOTROS",
+          "intro": "PINK NOISE es un proyecto independiente dedicado a la creación y publicación de covers en español de canciones de K-pop. Adaptamos las canciones al idioma conservando su esencia musical y ofreciendo interpretaciones propias.",
+          "blocks": [
+            [
+              "Continuidad",
+              "Antes conocido como Rurie Parodies, el proyecto perdió el acceso a sus antiguas cuentas y continuó su actividad bajo la identidad PINK NOISE. El cambio de nombre representa la continuidad del mismo proyecto, no la creación de una organización distinta."
+            ],
+            [
+              "Actividad actual",
+              "La actividad principal es adaptar canciones de K-pop al español y publicar covers con interpretaciones propias."
+            ],
+            [
+              "Evolución",
+              "A futuro, el proyecto contempla explorar doblajes, adaptaciones y nuevas producciones musicales. Estas posibilidades se incorporarán progresivamente cuando estén definidas; no se presentan como unidades activas."
+            ]
+          ]
+        },
+        "artists": {
+          "title": "El talento tendrá su espacio.",
+          "eyebrow": "ARTISTAS",
+          "intro": "Estamos preparando un espacio para presentar a los artistas de PINK NOISE. No hay perfiles publicados todavía.",
+          "blocks": [
+            [
+              "Perfiles",
+              "Las fichas de artistas se publicarán con nombres, imágenes y biografías autorizados."
+            ]
+          ]
+        },
+        "news": {
+          "title": "Lo que viene, pronto.",
+          "eyebrow": "NOTICIAS",
+          "intro": "Este espacio reunirá anuncios y comunicados oficiales de PINK NOISE.",
+          "blocks": [
+            [
+              "Comunicados",
+              "Aún no hay comunicados publicados. Regresa pronto para conocer las novedades confirmadas."
+            ]
+          ]
+        },
+        "auditions": {
+          "title": "Tu próxima etapa empieza aquí.",
+          "eyebrow": "AUDICIONES",
+          "intro": "Esta sección compartirá convocatorias oficiales cuando estén disponibles. En esta fase no se reciben solicitudes.",
+          "blocks": [
+            [
+              "Información general",
+              "Cada convocatoria incluirá sus fechas, condiciones y pasos de participación."
+            ],
+            [
+              "Requisitos",
+              "Los requisitos se detallarán en cada anuncio oficial."
+            ],
+            [
+              "Convocatorias",
+              "Por el momento no hay convocatorias abiertas."
+            ]
+          ]
+        },
+        "projects": {
+          "title": "Ideas en movimiento.",
+          "eyebrow": "PROYECTOS",
+          "intro": "Un futuro espacio para proyectos especiales, colaboraciones y actividades de PINK NOISE.",
+          "blocks": [
+            [
+              "Proyectos",
+              "No hay proyectos anunciados por el momento. La información se publicará cuando esté confirmada."
+            ]
+          ]
+        },
+        "contact": {
+          "title": "Hablemos pronto.",
+          "eyebrow": "CONTACTO",
+          "intro": "Los canales oficiales de contacto y redes sociales se añadirán una vez hayan sido confirmados.",
+          "blocks": [
+            [
+              "Canales oficiales",
+              "Todavía no hay direcciones de correo ni cuentas sociales publicadas."
+            ],
+            [
+              "Redes sociales",
+              "Los enlaces oficiales estarán disponibles en este espacio."
+            ]
+          ]
+        }
+      },
+      "footer": "Proyecto independiente de covers de K-pop en español.",
+      "placeholder": "Contenido provisional",
+      "more": "Ver sección"
+    },
+    "en": {
+      "nav": {
+        "home": "Home",
+        "about": "About",
+        "artists": "Artists",
+        "news": "News",
+        "auditions": "Auditions",
+        "projects": "Projects",
+        "contact": "Contact"
+      },
+      "home": {
+        "eyebrow": "K-POP COVERS IN SPANISH",
+        "headline": "K-pop songs, in Spanish.",
+        "intro": "We adapt songs from the genre into Spanish and create our own interpretations while preserving their musical essence.",
+        "discover": "Meet PINK NOISE",
+        "auditions": "Auditions",
+        "introTitle": "Adaptations with their own identity",
+        "introText": "PINK NOISE is an independent project dedicated to creating and publishing Spanish-language covers of K-pop songs.",
+        "explore": "Explore the space",
+        "cards": [
+          [
+            "01",
+            "Adaptation",
+            "K-pop songs brought into Spanish."
+          ],
+          [
+            "02",
+            "Interpretation",
+            "Our own versions while preserving the musical essence."
+          ],
+          [
+            "03",
+            "Creation",
+            "New possibilities for the songs that inspire us."
+          ]
+        ],
+        "announcement": "Release catalog",
+        "news": "Explore the covers released by the project.",
+        "releases": "View releases"
+      },
+      "pages": {
+        "about": {
+          "title": "One project, a new identity.",
+          "eyebrow": "ABOUT",
+          "intro": "PINK NOISE is an independent project dedicated to creating and publishing Spanish-language covers of K-pop songs. We adapt songs into Spanish while preserving their musical essence and offering our own interpretations.",
+          "blocks": [
+            [
+              "Continuity",
+              "Previously known as Rurie Parodies, the project lost access to its former accounts and continued under the PINK NOISE identity. The name change represents the continuation of the same project, not the creation of a different organization."
+            ],
+            [
+              "Current activity",
+              "The project's main activity is adapting K-pop songs into Spanish and publishing covers with original interpretations."
+            ],
+            [
+              "Evolution",
+              "In the future, the project is considering dubbing, adaptations, and new music productions. These possibilities will be introduced progressively once defined; they are not presented as active units."
+            ]
+          ]
+        },
+        "artists": {
+          "title": "Talent will have its space.",
+          "eyebrow": "ARTISTS",
+          "intro": "We are preparing a space to introduce PINK NOISE artists. No profiles have been published yet.",
+          "blocks": [
+            [
+              "Profiles",
+              "Artist profiles will be published with authorized names, images, and biographies."
+            ]
+          ]
+        },
+        "news": {
+          "title": "More coming soon.",
+          "eyebrow": "NEWS",
+          "intro": "This space will bring together official PINK NOISE announcements and updates.",
+          "blocks": [
+            [
+              "Announcements",
+              "There are no announcements yet. Check back for confirmed updates."
+            ]
+          ]
+        },
+        "auditions": {
+          "title": "Your next chapter starts here.",
+          "eyebrow": "AUDITIONS",
+          "intro": "This section will share official calls when available. Applications are not accepted at this stage.",
+          "blocks": [
+            [
+              "General information",
+              "Each call will include its dates, conditions, and participation steps."
+            ],
+            [
+              "Requirements",
+              "Requirements will be detailed in each official announcement."
+            ],
+            [
+              "Open calls",
+              "There are no open calls at this time."
+            ]
+          ]
+        },
+        "projects": {
+          "title": "Ideas in motion.",
+          "eyebrow": "PROJECTS",
+          "intro": "A future space for special projects, collaborations, and PINK NOISE activities.",
+          "blocks": [
+            [
+              "Projects",
+              "No projects have been announced yet. Information will be shared once confirmed."
+            ]
+          ]
+        },
+        "contact": {
+          "title": "Let's talk soon.",
+          "eyebrow": "CONTACT",
+          "intro": "Official contact channels and social accounts will be added once confirmed.",
+          "blocks": [
+            [
+              "Official channels",
+              "No email addresses or social accounts have been published yet."
+            ],
+            [
+              "Social media",
+              "Official links will be available here."
+            ]
+          ]
+        }
+      },
+      "footer": "Independent project creating K-pop covers in Spanish.",
+      "placeholder": "Provisional content",
+      "more": "View section"
+    }
+  },
+  "artists": [],
+  "news": [],
+  "projects": [],
+  "releases": [
+    {
+      "id": "release-copiona",
+      "title": "Copiona",
+      "originalSong": "Whiplash",
+      "originalArtist": "",
+      "productionType": {
+        "es": "Parodia",
+        "en": "Parody"
+      },
+      "date": "",
+      "cover": "",
+      "description": {
+        "es": "",
+        "en": ""
+      },
+      "credits": {
+        "es": "",
+        "en": ""
+      },
+      "listenUrl": "",
+      "status": "published",
+      "featured": true,
+      "history": "first"
+    },
+    {
+      "id": "release-funada-por-error",
+      "title": "Funada por error",
+      "originalSong": "Iconic",
+      "originalArtist": "Mystake",
+      "productionType": {
+        "es": "Parodia",
+        "en": "Parody"
+      },
+      "date": "",
+      "cover": "",
+      "description": {
+        "es": "",
+        "en": ""
+      },
+      "credits": {
+        "es": "",
+        "en": ""
+      },
+      "listenUrl": "",
+      "status": "published",
+      "featured": true,
+      "history": "known"
+    },
+    {
+      "id": "release-migajera-no-soy",
+      "title": "Migajera no soy",
+      "originalSong": "Not Cute Anymore",
+      "originalArtist": "",
+      "productionType": {
+        "es": "Parodia",
+        "en": "Parody"
+      },
+      "date": "",
+      "cover": "",
+      "description": {
+        "es": "",
+        "en": ""
+      },
+      "credits": {
+        "es": "Producción: Minsunk",
+        "en": "Production: Minsunk"
+      },
+      "listenUrl": "",
+      "status": "published",
+      "featured": true,
+      "history": "latest"
+    }
+  ],
+  "management": [
+    {
+      "id": "management-former-minji",
+      "name": "Minji",
+      "category": "former",
+      "role": {
+        "es": "Ex CEO",
+        "en": "Former CEO"
+      },
+      "photo": "",
+      "bio": {
+        "es": "",
+        "en": ""
+      },
+      "period": "",
+      "socials": []
+    },
+    {
+      "id": "management-former-ryu",
+      "name": "Ryu",
+      "category": "former",
+      "role": {
+        "es": "Ex CEO",
+        "en": "Former CEO"
+      },
+      "photo": "",
+      "bio": {
+        "es": "",
+        "en": ""
+      },
+      "period": "",
+      "socials": []
+    },
+    {
+      "id": "management-former-lee-seika",
+      "name": "Lee Seika",
+      "category": "former",
+      "role": {
+        "es": "Ex CEO",
+        "en": "Former CEO"
+      },
+      "photo": "",
+      "bio": {
+        "es": "",
+        "en": ""
+      },
+      "period": "",
+      "socials": []
+    },
+    {
+      "id": "management-current-lee-seika",
+      "name": "Lee Seika",
+      "category": "current",
+      "role": {
+        "es": "CEO",
+        "en": "CEO"
+      },
+      "photo": "",
+      "bio": {
+        "es": "",
+        "en": ""
+      },
+      "period": "",
+      "socials": []
+    },
+    {
+      "id": "management-current-lizy",
+      "name": "Lizy",
+      "category": "current",
+      "role": {
+        "es": "CEO",
+        "en": "CEO"
+      },
+      "photo": "",
+      "bio": {
+        "es": "",
+        "en": ""
+      },
+      "period": "",
+      "socials": []
+    }
+  ],
+  "auditions": {
+    "es": [],
+    "en": []
+  },
+  "auditionProgram": {
+    "minimumAge": 15,
+    "privacyNotice": { "es": "", "en": "" },
+    "voiceCalls": [],
+    "staffCalls": []
+  },
+  "contact": {
+    "es": {
+      "email": "",
+      "socials": []
+    },
+    "en": {
+      "email": "",
+      "socials": []
+    }
+  },
+  "featured": {
+    "es": {
+      "artists": [],
+      "news": [],
+      "projects": []
+    },
+    "en": {
+      "artists": [],
+      "news": [],
+      "projects": []
+    }
+  },
+  "assets": []
+}

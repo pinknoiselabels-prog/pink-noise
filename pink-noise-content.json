@@ -1,0 +1,307 @@
+{
+  "format": "pink-noise-content",
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-10T15:05:58.188Z",
+  "note": "Media is embedded as original MIME-typed data URLs; references use asset://<id>.",
+  "content": {
+    "schemaVersion": 1,
+    "brand": {
+      "logo": "/images/branding/logo.png",
+      "icon": "/images/branding/icon.png"
+    },
+    "translations": {
+      "es": {
+        "nav": {
+          "home": "Inicio",
+          "about": "Nosotros",
+          "artists": "Artistas",
+          "news": "Noticias",
+          "auditions": "Audiciones",
+          "projects": "Proyectos",
+          "contact": "Contacto"
+        },
+        "home": {
+          "eyebrow": "EN CONSTRUCCIÓN",
+          "headline": "Una nueva voz está tomando forma.",
+          "intro": "Un espacio para las ideas, el talento y las historias que merecen ser escuchadas.",
+          "discover": "Conoce PINK NOISE",
+          "auditions": "Audiciones",
+          "introTitle": "El comienzo de algo distinto",
+          "introText": "PINK NOISE está construyendo una plataforma para acompañar nuevas expresiones creativas. La información institucional se publicará cuando esté confirmada.",
+          "explore": "Explora el espacio",
+          "cards": [
+            [
+              "01",
+              "Identidad",
+              "Una voz con personalidad propia, en construcción."
+            ],
+            [
+              "02",
+              "Talento",
+              "Un espacio para presentar a nuestros artistas."
+            ],
+            [
+              "03",
+              "Ideas",
+              "Proyectos y colaboraciones por venir."
+            ]
+          ],
+          "announcement": "Las novedades llegan pronto.",
+          "news": "Mientras tanto, descubre nuestras secciones."
+        },
+        "pages": {
+          "about": {
+            "title": "Una identidad en construcción.",
+            "eyebrow": "NOSOTROS",
+            "intro": "PINK NOISE es un proyecto independiente en desarrollo. Esta sección se actualizará con información institucional confirmada.",
+            "blocks": [
+              [
+                "Historia",
+                "La historia oficial de PINK NOISE se incorporará aquí cuando esté disponible."
+              ],
+              [
+                "Identidad",
+                "Nuestra identidad está tomando forma. Los detalles se compartirán próximamente."
+              ],
+              [
+                "Filosofía",
+                "La filosofía y los objetivos institucionales se comunicarán una vez definidos oficialmente."
+              ]
+            ]
+          },
+          "artists": {
+            "title": "El talento tendrá su espacio.",
+            "eyebrow": "ARTISTAS",
+            "intro": "Estamos preparando un espacio para presentar a los artistas de PINK NOISE. No hay perfiles publicados todavía.",
+            "blocks": [
+              [
+                "Perfiles",
+                "Las fichas de artistas se publicarán con nombres, imágenes y biografías autorizados."
+              ]
+            ]
+          },
+          "news": {
+            "title": "Lo que viene, pronto.",
+            "eyebrow": "NOTICIAS",
+            "intro": "Este espacio reunirá anuncios y comunicados oficiales de PINK NOISE.",
+            "blocks": [
+              [
+                "Comunicados",
+                "Aún no hay comunicados publicados. Regresa pronto para conocer las novedades confirmadas."
+              ]
+            ]
+          },
+          "auditions": {
+            "title": "Tu próxima etapa empieza aquí.",
+            "eyebrow": "AUDICIONES",
+            "intro": "Esta sección compartirá convocatorias oficiales cuando estén disponibles. En esta fase no se reciben solicitudes.",
+            "blocks": [
+              [
+                "Información general",
+                "Cada convocatoria incluirá sus fechas, condiciones y pasos de participación."
+              ],
+              [
+                "Requisitos",
+                "Los requisitos se detallarán en cada anuncio oficial."
+              ],
+              [
+                "Convocatorias",
+                "Por el momento no hay convocatorias abiertas."
+              ]
+            ]
+          },
+          "projects": {
+            "title": "Ideas en movimiento.",
+            "eyebrow": "PROYECTOS",
+            "intro": "Un futuro espacio para proyectos especiales, colaboraciones y actividades de PINK NOISE.",
+            "blocks": [
+              [
+                "Proyectos",
+                "No hay proyectos anunciados por el momento. La información se publicará cuando esté confirmada."
+              ]
+            ]
+          },
+          "contact": {
+            "title": "Hablemos pronto.",
+            "eyebrow": "CONTACTO",
+            "intro": "Los canales oficiales de contacto y redes sociales se añadirán una vez hayan sido confirmados.",
+            "blocks": [
+              [
+                "Canales oficiales",
+                "Todavía no hay direcciones de correo ni cuentas sociales publicadas."
+              ],
+              [
+                "Redes sociales",
+                "Los enlaces oficiales estarán disponibles en este espacio."
+              ]
+            ]
+          }
+        },
+        "footer": "Contenido provisional · La información oficial se publicará cuando esté confirmada.",
+        "placeholder": "Contenido provisional",
+        "more": "Ver sección"
+      },
+      "en": {
+        "nav": {
+          "home": "Home",
+          "about": "About",
+          "artists": "Artists",
+          "news": "News",
+          "auditions": "Auditions",
+          "projects": "Projects",
+          "contact": "Contact"
+        },
+        "home": {
+          "eyebrow": "IN DEVELOPMENT",
+          "headline": "A new voice is taking shape.",
+          "intro": "A space for ideas, talent, and stories that deserve to be heard.",
+          "discover": "Meet PINK NOISE",
+          "auditions": "Auditions",
+          "introTitle": "The beginning of something different",
+          "introText": "PINK NOISE is building a platform to support new creative expressions. Institutional information will be shared once confirmed.",
+          "explore": "Explore the space",
+          "cards": [
+            [
+              "01",
+              "Identity",
+              "A distinctive voice taking shape."
+            ],
+            [
+              "02",
+              "Talent",
+              "A space to introduce our artists."
+            ],
+            [
+              "03",
+              "Ideas",
+              "Projects and collaborations to come."
+            ]
+          ],
+          "announcement": "Updates are on the way.",
+          "news": "In the meantime, explore our sections."
+        },
+        "pages": {
+          "about": {
+            "title": "An identity in the making.",
+            "eyebrow": "ABOUT",
+            "intro": "PINK NOISE is an independent project in development. This section will be updated with confirmed institutional information.",
+            "blocks": [
+              [
+                "History",
+                "The official history of PINK NOISE will be added here when available."
+              ],
+              [
+                "Identity",
+                "Our identity is taking shape. More details will be shared soon."
+              ],
+              [
+                "Philosophy",
+                "Our institutional philosophy and goals will be shared once officially defined."
+              ]
+            ]
+          },
+          "artists": {
+            "title": "Talent will have its space.",
+            "eyebrow": "ARTISTS",
+            "intro": "We are preparing a space to introduce PINK NOISE artists. No profiles have been published yet.",
+            "blocks": [
+              [
+                "Profiles",
+                "Artist profiles will be published with authorized names, images, and biographies."
+              ]
+            ]
+          },
+          "news": {
+            "title": "More coming soon.",
+            "eyebrow": "NEWS",
+            "intro": "This space will bring together official PINK NOISE announcements and updates.",
+            "blocks": [
+              [
+                "Announcements",
+                "There are no announcements yet. Check back for confirmed updates."
+              ]
+            ]
+          },
+          "auditions": {
+            "title": "Your next chapter starts here.",
+            "eyebrow": "AUDITIONS",
+            "intro": "This section will share official calls when available. Applications are not accepted at this stage.",
+            "blocks": [
+              [
+                "General information",
+                "Each call will include its dates, conditions, and participation steps."
+              ],
+              [
+                "Requirements",
+                "Requirements will be detailed in each official announcement."
+              ],
+              [
+                "Open calls",
+                "There are no open calls at this time."
+              ]
+            ]
+          },
+          "projects": {
+            "title": "Ideas in motion.",
+            "eyebrow": "PROJECTS",
+            "intro": "A future space for special projects, collaborations, and PINK NOISE activities.",
+            "blocks": [
+              [
+                "Projects",
+                "No projects have been announced yet. Information will be shared once confirmed."
+              ]
+            ]
+          },
+          "contact": {
+            "title": "Let's talk soon.",
+            "eyebrow": "CONTACT",
+            "intro": "Official contact channels and social accounts will be added once confirmed.",
+            "blocks": [
+              [
+                "Official channels",
+                "No email addresses or social accounts have been published yet."
+              ],
+              [
+                "Social media",
+                "Official links will be available here."
+              ]
+            ]
+          }
+        },
+        "footer": "Provisional content · Official information will be shared once confirmed.",
+        "placeholder": "Provisional content",
+        "more": "View section"
+      }
+    },
+    "artists": [],
+    "news": [],
+    "projects": [],
+    "auditions": {
+      "es": [],
+      "en": []
+    },
+    "contact": {
+      "es": {
+        "email": "",
+        "socials": []
+      },
+      "en": {
+        "email": "",
+        "socials": []
+      }
+    },
+    "featured": {
+      "es": {
+        "artists": [],
+        "news": [],
+        "projects": []
+      },
+      "en": {
+        "artists": [],
+        "news": [],
+        "projects": []
+      }
+    },
+    "assets": []
+  }
+}

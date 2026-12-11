@@ -1,0 +1,15 @@
+{
+  "name": "PINK NOISE",
+  "short_name": "PINK NOISE",
+  "display": "standalone",
+  "background_color": "#F6FFFA",
+  "theme_color": "#F6FFFA",
+  "icons": [
+    {
+      "src": "./images/branding/icon.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

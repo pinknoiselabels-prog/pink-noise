@@ -1,0 +1,28 @@
+"use client";
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowUpRight, Pencil } from "lucide-react";
+import Hero from "@/components/Hero";
+import ArtistCard from "@/components/ArtistCard";
+import NewsCard from "@/components/NewsCard";
+import type { Locale } from "@/i18n/config";
+import type { ArtistEntry, NewsEntry, ProjectEntry } from "@/data/site-content";
+import { resolveMedia } from "@/data/site-content";
+import { editorHref, type AdminEditTab, EditControl } from "@/components/EditMode";
+import { useSiteContent } from "./SiteContentProvider";
+
+function Feature({ title, description, image, href, label, locale, editMode, editTab, recordId }: { title: string; description: string; image: string; href: string; label: string; locale: Locale; editMode: boolean; editTab: AdminEditTab; recordId: string }) {
+  const target = editMode ? editorHref({ tab: editTab, locale, recordId }) : href;
+  return <Link className={`feature-card content-feature${editMode ? " edit-mode-feature" : ""}`} href={target}>{image ? <Image className="content-feature-image" src={image} alt={title} width={1200} height={800} unoptimized/> : <span className="placeholder">{label}</span>}<div><h3>{title}</h3><p>{description}</p></div><span className="card-arrow"><ArrowUpRight/></span>{editMode && <span className="edit-mode-card-hint"><Pencil size={13}/>{locale === "es" ? "Editar" : "Edit"}</span>}</Link>;
+}
+
+export default function HomeContent({ locale }: { locale: Locale }) {
+  const { content, editMode } = useSiteContent();
+  const dict = content.translations[locale];
+  const featured = content.featured[locale];
+  const artists = content.artists.filter((item: ArtistEntry) => item.status === "published" && featured.artists.includes(item.id));
+  const news = content.news.filter((item: NewsEntry) => item.status === "published" && featured.news.includes(item.id));
+  const projects = content.projects.filter((item: ProjectEntry) => item.status === "published" && featured.projects.includes(item.id));
+  const asset = (ref: string) => resolveMedia(ref, content.assets);
+  return <main id="main-content" className="page-shell"><Hero locale={locale} dict={dict} icon={asset(content.brand.icon)}/><section className="section edit-control-host"><EditControl locale={locale} tab="texts" group="home" label={locale === "es" ? "Presentación y destacados" : "Introduction and highlights"}/><p className="section-kicker">01 / PINK NOISE</p><h2 className="section-heading">{dict.home.introTitle}</h2><p className="section-intro">{dict.home.introText}</p><div className="feature-grid">{dict.home.cards.map(([num,title,text])=><article className="feature-card" key={num}><span className="number">{num}</span><div><h3>{title}</h3><p>{text}</p></div></article>)}</div></section><section className="announcement edit-control-host"><EditControl locale={locale} tab="texts" group="home" label={locale === "es" ? "Anuncio destacado" : "Featured announcement"}/><div className="announcement-copy"><p className="section-kicker">02 / {dict.nav.about}</p><h2 className="section-heading">{dict.home.announcement}</h2><p>{dict.home.news}</p><Link className="button" href={`/${locale}/about/#releases`}>{dict.home.releases}<ArrowUpRight size={15}/></Link></div><div className="announcement-art" aria-hidden="true"/></section><section className="section edit-control-host"><EditControl locale={locale} tab="featured" label={locale === "es" ? "Contenido destacado" : "Featured content"}/><p className="section-kicker">03 / {dict.home.explore}</p><h2 className="section-heading">{dict.home.explore}</h2><div className="feature-grid">{artists.length ? artists.map((item) => <Feature key={item.id} locale={locale} editMode={editMode} editTab="artists" recordId={item.id} title={item.name[locale] || item.name.es} description={item.description[locale]} image={asset(item.image)} href={item.slug ? `/${locale}/artists/${item.slug}/` : `/${locale}/artists/`} label={dict.placeholder}/>) : <ArtistCard locale={locale}/ >}{news.length ? news.map((item) => <Feature key={item.id} locale={locale} editMode={editMode} editTab="news" recordId={item.id} title={item.title[locale] || item.title.es} description={item.summary[locale]} image={asset(item.image)} href={`/${locale}/news`} label={dict.placeholder}/>) : <NewsCard locale={locale}/ >}{projects.length ? projects.map((item) => <Feature key={item.id} locale={locale} editMode={editMode} editTab="projects" recordId={item.id} title={item.title[locale] || item.title.es} description={item.summary[locale]} image={asset(item.image)} href={`/${locale}/projects`} label={dict.placeholder}/>) : <Link className={`feature-card${editMode ? " edit-mode-feature" : ""}`} href={editMode ? editorHref({ tab: "projects", locale }) : `/${locale}/projects`}><span className="placeholder">{dict.placeholder}</span><h3>{dict.nav.projects}</h3><p>{dict.home.cards[2][2]}</p><span className="card-arrow"><ArrowUpRight/></span>{editMode && <span className="edit-mode-card-hint"><Pencil size={13}/>{locale === "es" ? "Editar" : "Edit"}</span>}</Link>}</div></section><section className="section edit-control-host"><EditControl locale={locale} tab="auditions" label={locale === "es" ? "Audiciones de la portada" : "Homepage auditions"}/><p className="section-kicker">04 / {dict.nav.auditions}</p><h2 className="section-heading">{dict.home.auditions}</h2><p className="section-intro">{dict.pages.auditions.intro}</p><div className="cta-row"><Link className="button button-primary" href={`/${locale}/auditions`}>{dict.home.auditions}<ArrowUpRight size={15}/></Link></div></section></main>;
+}

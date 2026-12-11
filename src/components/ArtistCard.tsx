@@ -1,0 +1,4 @@
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { EditControl } from "@/components/EditMode";
+export default function ArtistCard({ locale }: { locale: "es" | "en" }) { return <article className="feature-card edit-control-host"><EditControl locale={locale} tab="artists" label={locale === "es" ? "Perfiles de artistas" : "Artist profiles"}/><span className="placeholder">{locale === "es" ? "Espacio reservado" : "Space reserved"}</span><h3>{locale === "es" ? "Artistas" : "Artists"}</h3><p>{locale === "es" ? "Los perfiles se publicarán cuando estén confirmados." : "Profiles will be published once confirmed."}</p><Link className="card-arrow" href={`/${locale}/artists`} aria-label={locale === "es" ? "Ver artistas" : "View artists"}><ArrowUpRight/></Link></article>; }
